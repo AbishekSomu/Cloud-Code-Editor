@@ -3,7 +3,7 @@ const maxBodySize = 100 * 1024;
 
 export const maxDuration = 30;
 
-export default async function handler(request) {
+export async function POST(request) {
   if (request.method !== "POST") {
     return Response.json({ message: "Method not allowed" }, { status: 405 });
   }
