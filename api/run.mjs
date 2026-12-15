@@ -1,7 +1,7 @@
 const languageIds = new Set([50, 51, 54, 62, 71]);
 const maxBodySize = 100 * 1024;
 
-export const maxDuration = 60;
+export const maxDuration = 30;
 
 export default async function handler(request) {
   if (request.method !== "POST") {
@@ -32,21 +32,29 @@ export default async function handler(request) {
       return Response.json({ message: "Invalid code execution request." }, { status: 400 });
     }
 
-    const upstream = await fetch(
-      `https://${rapidApiHost}/submissions?base64_encoded=false&wait=true`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-RapidAPI-Host": rapidApiHost,
-          "X-RapidAPI-Key": rapidApiKey,
-        },
-        body: JSON.stringify({
-          source_code: payload.source_code,
-          language_id: Number(payload.language_id),
-        }),
-      }
-    );
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    let upstream;
+    try {
+      upstream = await fetch(
+        `https://${rapidApiHost}/submissions?base64_encoded=false&wait=true`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-RapidAPI-Host": rapidApiHost,
+            "X-RapidAPI-Key": rapidApiKey,
+          },
+          body: JSON.stringify({
+            source_code: payload.source_code,
+            language_id: Number(payload.language_id),
+          }),
+          signal: controller.signal,
+        }
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
 
     const body = await upstream.text();
     return new Response(body, {
@@ -54,6 +62,12 @@ export default async function handler(request) {
       headers: { "Content-Type": "application/json; charset=utf-8" },
     });
   } catch (error) {
+    if (error.name === "AbortError") {
+      return Response.json(
+        { message: "The code execution service timed out. Try again or run a smaller program." },
+        { status: 504 }
+      );
+    }
     return Response.json(
       { message: error.message || "Code execution failed." },
       { status: 502 }
