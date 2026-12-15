@@ -73,6 +73,19 @@ For a production-style local run:
 npm run serve
 ```
 
+## Deploying with Vercel
+
+Import the GitHub repository into Vercel. Vercel will build the React app and deploy `api/run.mjs` as the server-side code execution function.
+
+In the Vercel project settings, add these environment variables for the Production and Preview environments:
+
+```text
+RAPIDAPI_KEY=your_new_rapidapi_key
+RAPIDAPI_HOST=judge0-ce.p.rapidapi.com
+```
+
+Redeploy after adding or changing environment variables. Do not upload `.env`; Vercel stores these values securely and provides them to the serverless function at runtime.
+
 ## Using the Editor
 
 1. Select **Continue with Google** to sign in.
@@ -115,6 +128,7 @@ src/App.test.js  Application tests
 ## Notes
 
 - Code execution requires the server-only RapidAPI environment variables and a valid API quota.
+- The local `server.js` is used for development; Vercel uses `api/run.mjs` in deployed environments.
 - JavaScript runs in the browser. Python, C, C++, Java, and C# are sent to the configured remote execution service.
 - Configure Firestore security rules before deploying the application publicly.
 - Never commit your `.env` file or expose private API keys. If a key has ever been bundled into the frontend, revoke it and generate a replacement.
