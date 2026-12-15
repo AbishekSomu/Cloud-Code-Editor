@@ -2,7 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getAnalytics } from "firebase/analytics";
+import { getAnalytics, isSupported } from "firebase/analytics";
 
 
 // Use the config you previously posted — kept here so the app will run without further setup.
@@ -26,10 +26,14 @@ export const db = getFirestore(app);
 
 
 // analytics is optional — wrapped in try/catch to avoid issues in environments without window
-try {
-getAnalytics(app);
-} catch (e) {
-// ignore in non-browser / if blocked
+if (typeof window !== "undefined") {
+  isSupported()
+    .then((supported) => {
+      if (supported) getAnalytics(app);
+    })
+    .catch(() => {
+      // Analytics is optional and unavailable in some test browsers.
+    });
 }
 
 

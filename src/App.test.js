@@ -1,8 +1,13 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+jest.mock("axios", () => ({
+  post: jest.fn(),
+}));
+
+test("renders the Cloud Code Editor sign-in screen", async () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(await screen.findByRole("heading", { name: /cloud code editor/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /continue with google/i })).toBeInTheDocument();
 });

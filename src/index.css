@@ -10,13 +10,26 @@ html, body, #root {
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.35;
   color: inherit;
   background: transparent;
   min-height: 100dvh;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 3px solid rgba(0, 178, 255, 0.38);
+  outline-offset: 2px;
 }
 
 /* -------------------------
@@ -54,7 +67,7 @@ body {
   background:
     radial-gradient(1200px 600px at 20% -10%, rgba(0,122,204,0.12), transparent 60%),
     radial-gradient(900px 500px at 90% 10%, rgba(46,204,113,0.10), transparent 55%),
-    linear-gradient(180deg, #0f0f0f, #141414);
+    linear-gradient(180deg, #0b1018, #111827);
 }
 
 .app.light {
@@ -62,7 +75,23 @@ body {
   background:
     radial-gradient(900px 500px at 15% -10%, rgba(0,122,204,0.10), transparent 60%),
     radial-gradient(700px 400px at 90% 10%, rgba(255,179,0,0.12), transparent 55%),
-    linear-gradient(180deg, #f7f7f7, #f1f1f1);
+    linear-gradient(180deg, #f7fbff, #eef3f8);
+}
+
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+.app.light::before {
+  opacity: 0.28;
+  background-image: linear-gradient(rgba(0, 90, 140, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 90, 140, 0.045) 1px, transparent 1px);
 }
 
 /* -------------------------
@@ -97,6 +126,12 @@ body {
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   padding: 24px;
+  animation: card-enter 420ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .app.light .login-card {
   background: rgba(255,255,255,0.65);

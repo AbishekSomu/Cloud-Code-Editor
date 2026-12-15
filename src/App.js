@@ -686,11 +686,13 @@ export default function App() {
   };
 
   const downloadFile = (file) => {
+    let url;
     try {
       const content = file.content || "";
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
+      url = URL.createObjectURL(blob);
+      link.href = url;
       link.download = file.name;
       document.body.appendChild(link);
       link.click();
@@ -698,6 +700,8 @@ export default function App() {
     } catch (err) {
       console.error("Download error:", err);
       alert("Could not download file");
+    } finally {
+      if (url) URL.revokeObjectURL(url);
     }
   };
 
@@ -746,9 +750,9 @@ export default function App() {
     const language = currentFile.language;
 
     if (language === "javascript") {
+      const originalLog = console.log;
       try {
         let logs = [];
-        const originalLog = console.log;
         console.log = (...args) => {
           logs.push(args.join(" "));
           originalLog(...args);
@@ -763,6 +767,8 @@ export default function App() {
       } catch (err) {
         setConsoleOutput("");
         setOutput("Error: " + err.message);
+      } finally {
+        console.log = originalLog;
       }
     } else if (language === "html") {
       setOutput("");
@@ -805,6 +811,7 @@ export default function App() {
       }
 
       const iframe = document.createElement("iframe");
+      iframe.setAttribute("sandbox", "allow-scripts");
       iframe.style.width = "100%";
       iframe.style.height = "300px";
       iframe.style.border = "1px solid #666";
@@ -820,33 +827,15 @@ export default function App() {
     } else {
       try {
         setConsoleOutput("");
-        const apiKey = process.env.REACT_APP_RAPIDAPI_KEY;
-        if (!apiKey) {
-          setOutput("Missing RapidAPI key. Set REACT_APP_RAPIDAPI_KEY in .env and restart the dev server.");
-          return;
-        }
-        const apiHost = process.env.REACT_APP_RAPIDAPI_HOST;
-        if (!apiHost) {
-          setOutput("Missing RapidAPI host. Set REACT_APP_RAPIDAPI_HOST in .env and restart the dev server.");
-          return;
-        }
         setOutput("\u23F3 Running your " + language + " code...");
         const languageMap = { python: 71, cpp: 54, c: 50, java: 62, csharp: 51 };
         if (!languageMap[language]) {
           setOutput("This language is not supported for execution.");
           return;
         }
-        const apiUrl = `https://${apiHost}/submissions?base64_encoded=false&wait=true`;
         const response = await axios.post(
-          apiUrl,
-          { source_code: code, language_id: languageMap[language] },
-          {
-            headers: {
-              "Content-Type": "application/json",
-              "X-RapidAPI-Host": apiHost,
-              "X-RapidAPI-Key": apiKey,
-            },
-          }
+          "/api/run",
+          { source_code: code, language_id: languageMap[language] }
         );
         const result = response.data;
         if (result.stderr) setOutput("\u274C Runtime Error:\\n" + result.stderr);
@@ -856,11 +845,11 @@ export default function App() {
       } catch (err) {
         const status = err?.response?.status;
         if (status === 401 || status === 403) {
-          setOutput("Invalid RapidAPI key. Check REACT_APP_RAPIDAPI_KEY.");
+          setOutput("The code execution service rejected the server credentials.");
           return;
         }
         if (status === 429) {
-          setOutput("RapidAPI rate limit hit. Please try again later.");
+          setOutput("Code execution rate limit hit. Please try again later.");
           return;
         }
         setOutput("API Error: " + (err?.response?.data?.message || err.message));
